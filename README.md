@@ -27,6 +27,8 @@ repository, which also holds the API these packages talk to. Issues are welcome 
 are welcome too, but they are applied upstream by hand rather than merged, and your change arrives
 back here with the next sync.
 
+Found a security problem? Please report it privately, not in an issue: see [SECURITY.md](SECURITY.md).
+
 ## License
 
 MIT
