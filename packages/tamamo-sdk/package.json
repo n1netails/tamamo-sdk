@@ -1,0 +1,81 @@
+{
+  "name": "@tamamo/sdk",
+  "version": "1.8.0",
+  "description": "Tamamo Payments SDK: sell game items for GRAM on TON. Browser purchase flow, server API client, webhook verification and a React hook.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./ui": {
+      "types": "./dist/ui.d.ts",
+      "import": "./dist/ui.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@tonconnect/ui": ">=2.0.0",
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "@tonconnect/ui": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.0",
+    "typescript": "~5.9.2",
+    "vitest": "^4.1.12"
+  },
+  "keywords": [
+    "tamamo",
+    "ton",
+    "gram",
+    "payments",
+    "games",
+    "tonconnect",
+    "webhooks"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/n1netails/tamamo-sdk.git",
+    "directory": "packages/tamamo-sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/n1netails/tamamo-sdk/issues"
+  },
+  "homepage": "https://tamamogram.com/docs/payments"
+}

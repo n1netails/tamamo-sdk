@@ -1,0 +1,65 @@
+{
+  "name": "@tamamo/mcp",
+  "version": "0.1.1",
+  "mcpName": "com.tamamogram/mcp",
+  "description": "A local MCP server for building with Tamamo Payments in test mode: search the docs, create test payments, simulate outcomes and check entitlements from your coding agent. Refuses live keys.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "tamamo-mcp": "dist/cli.js"
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "files": [
+    "dist",
+    "docs",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/copy-docs.mjs && tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@tamamo/sdk": "^1.8.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "~5.9.2",
+    "vitest": "^4.1.12"
+  },
+  "keywords": [
+    "tamamo",
+    "mcp",
+    "model-context-protocol",
+    "ton",
+    "gram",
+    "payments",
+    "games"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/n1netails/tamamo-sdk.git",
+    "directory": "packages/tamamo-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/n1netails/tamamo-sdk/issues"
+  },
+  "homepage": "https://tamamogram.com/docs/payments/mcp"
+}

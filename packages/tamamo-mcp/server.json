@@ -1,0 +1,40 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.tamamogram/mcp",
+  "title": "Tamamo Payments (test mode)",
+  "description": "Build Tamamo Payments into a game: search the docs, run test payments, simulate outcomes. Test only.",
+  "version": "0.1.1",
+  "websiteUrl": "https://tamamogram.com/docs/payments/mcp",
+  "repository": {
+    "url": "https://github.com/n1netails/tamamo-sdk",
+    "source": "github",
+    "subfolder": "packages/tamamo-mcp"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@tamamo/mcp",
+      "version": "0.1.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "TAMAMO_SECRET_KEY",
+          "description": "A Tamamo test secret key (tm_test_sk_...). Live keys are refused. Without one, only the docs and status tools work.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "TAMAMO_API_BASE_URL",
+          "description": "Another Tamamo deployment to talk to. Defaults to https://tamamogram.com.",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

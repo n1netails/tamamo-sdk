@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Copied from apps/tamamo-web/public/docs at build time, so the package works offline.
+docs/

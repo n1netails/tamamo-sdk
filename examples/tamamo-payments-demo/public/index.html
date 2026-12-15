@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tamamo Fishing - Tamamo Payments demo</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <h1>🎣 Tamamo Fishing</h1>
+    <div id="ton-connect"></div>
+  </header>
+
+  <main>
+    <section class="pond">
+      <p id="player" class="muted">Signing in…</p>
+      <div class="lake" id="lake">🌊</div>
+      <button id="cast" type="button">Cast line</button>
+      <p class="stats"><span id="fish">0</span> fish · <span id="coins">0</span> coins</p>
+      <p class="owned" id="owned"></p>
+    </section>
+
+    <section>
+      <h2>Shop</h2>
+      <p class="muted" id="mode"></p>
+      <div class="shop" id="shop"></div>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="dialog" role="dialog" aria-live="polite">
+      <p class="dialog-title" id="dialog-title"></p>
+      <ol class="steps" id="steps"></ol>
+      <button type="button" id="dialog-close" hidden>Close</button>
+    </div>
+  </div>
+
+  <footer class="muted">
+    Payments by <a href="https://tamamogram.com/docs/payments">Tamamo</a>. Your purchase is delivered by the game
+    server only after Tamamo verifies it on chain.
+  </footer>
+  <script type="module" src="/game.js"></script>
+</body>
+</html>
