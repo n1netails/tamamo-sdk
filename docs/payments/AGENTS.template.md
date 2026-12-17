@@ -18,6 +18,8 @@ This project sells items for GRAM with Tamamo Payments. When touching purchase c
   (`currency: "JETTON"`) is in that token's base units. No floating point, and never add token amounts
   to GRAM. Prices come from Tamamo products, never from the client.
 - **Rewards (if used):** credit players only from the server, with a stable `reference` per credit.
+- **Badges (if used):** award custom badges only from the server (`tamamo.badges.award(key, { playerId })`),
+  where the server saw the player earn it; never because the game client said so.
 - **Testnet in development:** use `tm_test_*` keys; simulate outcomes with
   `POST /api/v1/test/payments/{id}/simulate`.
 - **Telegram Mini Apps:** do not offer GRAM purchases for digital goods inside a Mini App (Telegram Stars only).

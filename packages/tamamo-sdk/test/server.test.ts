@@ -119,6 +119,20 @@ describe('units', () => {
     expect(calls[2][0]).toBe('https://api.test/api/v1/rewards/withdrawals?status=requested');
   });
 
+  it('awards, revokes and lists game badges', async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ object: 'list', data: [] }), { status: 200 }));
+    const server = new TamamoServer({ secretKey: 'tm_test_sk_' + 'a'.repeat(43), fetch, apiBaseUrl: 'https://api.test' });
+    await server.badges.award('boss slayer', { playerId: 'tg_1' });
+    await server.badges.revoke('boss-slayer', { telegramId: 7 });
+    await server.badges.awards({ playerId: 'tg_1' });
+    const calls = fetch.mock.calls as unknown as [string, RequestInit][];
+    expect(calls[0][0]).toBe('https://api.test/api/v1/badges/boss%20slayer/awards');
+    expect(JSON.parse(calls[0][1].body as string)).toEqual({ playerId: 'tg_1' });
+    expect(calls[1][0]).toBe('https://api.test/api/v1/badges/boss-slayer/awards/revoke');
+    expect(JSON.parse(calls[1][1].body as string)).toEqual({ telegramId: 7 });
+    expect(calls[2][0]).toBe('https://api.test/api/v1/badges/awards?playerId=tg_1');
+  });
+
   it('asks for a top-up and reads its status', async () => {
     const fetch = vi.fn(async () => new Response(JSON.stringify({ object: 'reward_topup_result', replayed: false }), { status: 200 }));
     const server = new TamamoServer({ secretKey: 'tm_test_sk_' + 'a'.repeat(43), fetch, apiBaseUrl: 'https://api.test' });

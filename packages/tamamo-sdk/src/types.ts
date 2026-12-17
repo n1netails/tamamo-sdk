@@ -492,3 +492,40 @@ export interface RewardPool {
   recent: { sender: string | null; amount: RewardAmount; comment: string | null; transactionHash: string; receivedAt: string }[];
   top: { wallet: string; amount: RewardAmount }[];
 }
+
+/** A game badge. Generic badges are awarded by Tamamo; custom ones by your server. */
+export interface Badge {
+  object: 'badge';
+  id: string;
+  key: string;
+  kind: 'generic' | 'custom';
+  name: string;
+  description: string | null;
+  imageUrl: string | null;
+  enabled: boolean;
+  /** Whether it can be awarded now. */
+  awardable: boolean;
+  /** Hidden by Tamamo's moderators: it does not show to players. */
+  hidden: boolean;
+  archivedAt: string | null;
+}
+
+export interface BadgeAward {
+  object: 'badge_award';
+  /** The badge's key. */
+  badge: string;
+  mode: 'test' | 'live';
+  playerId: string;
+  telegramId: string | null;
+  /** Whether the player has signed in to Tamamo yet. An award waits for their first sign-in. */
+  onTamamo: boolean;
+  awardedAt: string;
+  /** From `award`: false when the player already had the badge. */
+  created?: boolean | null;
+}
+
+export interface BadgeRevocation {
+  object: 'badge_award_revocation';
+  badge: string;
+  revoked: boolean;
+}

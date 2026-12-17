@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { TamamoError } from './errors.js';
 import { DEFAULT_API_BASE_URL, call, resolveFetch, type FetchLike, type HttpOptions } from './http.js';
 import type {
-  Entitlement, List, NftItem, Payment, PaymentStatus, Product, RewardChange, RewardPlayer, RewardTopup, RewardTopupResult,
+  Badge, BadgeAward, BadgeRevocation, Entitlement, List, NftItem, Payment, PaymentStatus, Product, RewardChange, RewardPlayer, RewardTopup, RewardTopupResult,
   RewardWithdrawal,
   RewardWithdrawalResult, RewardWithdrawalStatus, TonProofInput, TransactionRequest, WalletProof,
   WalletProofChallenge, WebhookEvent,
@@ -251,6 +251,36 @@ export class TamamoServer {
     /** A top-up by id: `credited` once the tokens arrived. */
     topupStatus: (id: string): Promise<RewardTopup> =>
       call(this.http, 'GET', `/api/v1/rewards/topups/${encodeURIComponent(id)}`),
+  };
+
+  /**
+   * Game badges: award the badges you made for your game on the dashboard. Players see them on
+   * their Tamamo profile. Call only from your server. Name the player with `playerId` (in your site
+   * player id format, such as `tg_123`) or `telegramId`. Awarding twice is recorded once. Test keys
+   * make test awards, which never show on profiles.
+   *
+   * ```ts
+   * await tamamo.badges.award('boss-slayer', { playerId: `tg_${user.telegramId}` });
+   * ```
+   */
+  readonly badges = {
+    /** Your game's badges, generic and custom. */
+    list: async (): Promise<Badge[]> =>
+      (await call<{ object: 'list'; data: Badge[] }>(this.http, 'GET', '/api/v1/badges')).data,
+    /** Gives a player a custom badge. `created` is false when they already had it. */
+    award: (key: string, player: { playerId?: string; telegramId?: number }): Promise<BadgeAward> =>
+      call(this.http, 'POST', `/api/v1/badges/${encodeURIComponent(key)}/awards`, player),
+    /** Takes a custom badge back, and with it any unpaid GRAM claim for it. */
+    revoke: (key: string, player: { playerId?: string; telegramId?: number }): Promise<BadgeRevocation> =>
+      call(this.http, 'POST', `/api/v1/badges/${encodeURIComponent(key)}/awards/revoke`, player),
+    /** The badges a player has from your game. */
+    awards: async (player: { playerId?: string; telegramId?: number }): Promise<BadgeAward[]> => {
+      const query = new URLSearchParams();
+      if (player.playerId !== undefined) query.set('playerId', player.playerId);
+      if (player.telegramId !== undefined) query.set('telegramId', String(player.telegramId));
+      return (await call<{ object: 'list'; data: BadgeAward[] }>(this.http, 'GET',
+        `/api/v1/badges/awards${query.size ? `?${query}` : ''}`)).data;
+    },
   };
 
   /** Test mode only: settle a payment without a wallet. Sends real webhooks. */

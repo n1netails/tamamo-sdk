@@ -104,6 +104,16 @@ Every error has this shape and a stable `code`:
 | `NFT_NOT_OWNER` | 403 | The wallet does not own this NFT (listing), or is not the seller (cancelling). |
 | `LISTING_NOT_FOUND` | 404 | No such marketplace listing. |
 | `LISTING_NOT_ACTIVE` | 409 | The listing is not for sale (still being deployed, sold or cancelled). |
+| `BADGES_DISABLED` | 404 | This deployment does not run game badges. |
+| `BADGE_NOT_FOUND` | 404 | The project has no badge with that key (or, claiming, no such badge or you have not earned it). |
+| `BADGE_KEY_TAKEN` | 409 | The project already has a badge with that key. |
+| `BADGE_LIMIT_REACHED` | 409 | The project has as many custom badges as it may have; archived ones count. |
+| `BADGE_NOT_AWARDABLE` | 409 | The badge is archived or hidden, or it is a generic badge Tamamo awards itself. |
+| `PLAYER_NOT_RESOLVABLE` | 400 | Tamamo cannot tell which Telegram account the player is. Send `telegramId`, or a `playerId` in the project's player id format. |
+| `BADGE_REWARDS_DISABLED` | 404 | This deployment does not pay GRAM for badges. |
+| `BADGE_REWARD_NOT_ALLOWED` | 409 | Only custom badges and the Supporter badge can carry a GRAM reward. |
+| `BADGE_REWARD_FUND_REQUIRED` | 409 | Set up the project's badge reward fund first. |
+| `BADGE_CLAIM_NOT_FOUND` | 404 | No such badge reward claim. |
 
 The SDK adds client-side codes: `WALLET_REJECTED`, `WALLET_NOT_CONNECTED`, `WALLET_ERROR`, `WALLET_NO_RESPONSE`, `WALLET_PENDING`,
 `INSUFFICIENT_FUNDS`, `NETWORK_MISMATCH`, `PAYMENT_FAILED`, `PAYMENT_TIMEOUT`,
@@ -736,3 +746,49 @@ wallet signs.
 - `POST /api/projects/{slug}/rewards/fund` `{ "wallet", "amount" }` (`amount` a decimal, e.g. `"25"`) -
   a TON Connect request that sends that much of the token from `wallet` to the pool. The contribution
   counts once Tamamo sees the pool's own jetton wallet notify it on chain.
+
+## Badges (secret key)
+
+Players earn **badges** from your game and show them on their Tamamo profile. Generic badges
+(`tamamo.library`, `tamamo.comment`, `tamamo.first-play`, `tamamo.long-play`, `tamamo.supporter`) are
+switched on in the dashboard (**Payments → Badges**) and awarded by Tamamo. Custom badges are created
+there and awarded by your server. The full guide is [Badges](/docs/payments/badges.md).
+
+A player is named by `telegramId`, or by `playerId` when it fits the project's player id format (for
+example `tg_{telegramId}`); send exactly one. A test key's awards are test awards and never show on
+profiles. Awards and revocations are limited per key per minute (`RATE_LIMITED`).
+
+### `GET /api/v1/badges`
+
+Every badge the project has: `{ object: "list", data: [badge] }`. A `badge` is
+`{ object, id, key, kind, name, description, imageUrl, enabled, awardable, hidden, archivedAt }`, with
+`kind` `"generic"` or `"custom"`.
+
+### `POST /api/v1/badges/{key}/awards`
+
+`{ "playerId": "tg_123" }` or `{ "telegramId": 123 }`. Gives the player a custom badge. 201 with a
+`badge_award` `{ object, badge, mode, playerId, telegramId, onTamamo, awardedAt, created: true }`; 200
+with `created: false` when they already had it. `onTamamo` says whether the Telegram account has
+signed in to Tamamo yet (the badge shows on their profile once they do).
+
+### `POST /api/v1/badges/{key}/awards/revoke`
+
+Same body. Takes a custom badge back, and rejects an unpaid GRAM claim for it. Returns
+`{ object: "badge_award_revocation", badge, revoked }`.
+
+### `GET /api/v1/badges/awards?playerId=tg_123` (or `?telegramId=123`)
+
+The player's badges from your game, generic and custom, in the key's mode: a list of `badge_award`.
+
+### GRAM rewards (dashboard)
+
+A custom badge or Supporter can pay GRAM from a fund wallet the developer holds. This is set up and
+paid from the payments dashboard (**Payments → Badges → GRAM rewards**), not with an API key: Tamamo
+keeps the ledger, players claim on Tamamo to a wallet linked to their account, each claim waits out
+the fund's review window, and the developer's fund wallet signs the payouts. Live mode, mainnet only.
+
+### Public, no key
+
+- `GET /api/projects/{slug}/badges` - the badges a listed game offers now, with how many people earned
+  each (live), and the GRAM a badge pays where it does.
+- `GET /api/users/{publicId}/game-badges` - a person's earned badges for their profile.
