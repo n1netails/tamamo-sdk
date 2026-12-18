@@ -752,7 +752,8 @@ wallet signs.
 Players earn **badges** from your game and show them on their Tamamo profile. Generic badges
 (`tamamo.library`, `tamamo.comment`, `tamamo.first-play`, `tamamo.long-play`, `tamamo.supporter`) are
 switched on in the dashboard (**Payments → Badges**) and awarded by Tamamo. Custom badges are created
-there and awarded by your server. The full guide is [Badges](/docs/payments/badges.md).
+there or with the endpoints below, and awarded by your server. The full guide is
+[Badges](/docs/payments/badges.md).
 
 A player is named by `telegramId`, or by `playerId` when it fits the project's player id format (for
 example `tg_{telegramId}`); send exactly one. A test key's awards are test awards and never show on
@@ -763,6 +764,32 @@ profiles. Awards and revocations are limited per key per minute (`RATE_LIMITED`)
 Every badge the project has: `{ object: "list", data: [badge] }`. A `badge` is
 `{ object, id, key, kind, name, description, imageUrl, enabled, awardable, hidden, archivedAt }`, with
 `kind` `"generic"` or `"custom"`.
+
+### `POST /api/v1/badges`
+
+`{ "key": "first-boss", "name": "First Boss", "description": "Beat the first boss." }`. Makes a custom
+badge and returns it (201). The key is up to 40 lowercase letters, digits, `-` and `_`, and cannot be
+changed. Badges belong to the project, so either mode's key makes the same ones. Errors:
+`BADGE_KEY_TAKEN` (409), `BADGE_LIMIT_REACHED` (409, the project's custom badges, archived ones
+included, are at the limit), `INVALID_REQUEST` (400).
+
+### `POST /api/v1/badges/{key}`
+
+`{ "name": "...", "description": "..." }`, either field optional. Renames or redescribes a custom
+badge and returns it. A generic badge's words are Tamamo's (`INVALID_REQUEST`).
+
+### `POST /api/v1/badges/{key}/image`
+
+A `multipart/form-data` upload with the picture (PNG or JPEG) in a part named `image`. Sets or
+replaces the badge's art and returns the badge with its new `imageUrl`. Works for a generic badge
+too, to give it your own art. Uploads share the project's hourly picture allowance with product
+images (`RATE_LIMITED`).
+
+### `POST /api/v1/badges/{key}/image/remove`
+
+Takes the badge's art off and returns the badge.
+
+Archiving a custom badge is final, so it is done in the dashboard only.
 
 ### `POST /api/v1/badges/{key}/awards`
 

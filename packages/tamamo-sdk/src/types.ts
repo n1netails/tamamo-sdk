@@ -510,6 +510,14 @@ export interface Badge {
   archivedAt: string | null;
 }
 
+/** A custom badge to make with `badges.create`. */
+export interface BadgeInput {
+  /** Lowercase letters, digits, `-` and `_`; what your server awards it by. */
+  key: string;
+  name: string;
+  description?: string;
+}
+
 export interface BadgeAward {
   object: 'badge_award';
   /** The badge's key. */

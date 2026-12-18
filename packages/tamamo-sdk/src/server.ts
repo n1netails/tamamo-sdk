@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { TamamoError } from './errors.js';
 import { DEFAULT_API_BASE_URL, call, resolveFetch, type FetchLike, type HttpOptions } from './http.js';
 import type {
-  Badge, BadgeAward, BadgeRevocation, Entitlement, List, NftItem, Payment, PaymentStatus, Product, RewardChange, RewardPlayer, RewardTopup, RewardTopupResult,
+  Badge, BadgeAward, BadgeInput, BadgeRevocation, Entitlement, List, NftItem, Payment, PaymentStatus, Product, RewardChange, RewardPlayer, RewardTopup, RewardTopupResult,
   RewardWithdrawal,
   RewardWithdrawalResult, RewardWithdrawalStatus, TonProofInput, TransactionRequest, WalletProof,
   WalletProofChallenge, WebhookEvent,
@@ -254,12 +254,15 @@ export class TamamoServer {
   };
 
   /**
-   * Game badges: award the badges you made for your game on the dashboard. Players see them on
-   * their Tamamo profile. Call only from your server. Name the player with `playerId` (in your site
-   * player id format, such as `tg_123`) or `telegramId`. Awarding twice is recorded once. Test keys
-   * make test awards, which never show on profiles.
+   * Game badges: make your game's badges and award them. Players see them on their Tamamo profile.
+   * Call only from your server. Name the player with `playerId` (in your site player id format,
+   * such as `tg_123`) or `telegramId`. Awarding twice is recorded once. Test keys make test awards,
+   * which never show on profiles. Badges themselves belong to the game, so a test key and a live key
+   * make and change the same ones.
    *
    * ```ts
+   * await tamamo.badges.create({ key: 'boss-slayer', name: 'Boss Slayer', description: 'Beat the final boss.' });
+   * await tamamo.badges.setImage('boss-slayer', await readFile('art/boss-slayer.png'));
    * await tamamo.badges.award('boss-slayer', { playerId: `tg_${user.telegramId}` });
    * ```
    */
@@ -267,6 +270,26 @@ export class TamamoServer {
     /** Your game's badges, generic and custom. */
     list: async (): Promise<Badge[]> =>
       (await call<{ object: 'list'; data: Badge[] }>(this.http, 'GET', '/api/v1/badges')).data,
+    /**
+     * Makes a custom badge. Keys are up to 40 lowercase letters, digits, `-` and `_`. Counts toward the
+     * game's custom badge limit, archived badges included.
+     */
+    create: (input: BadgeInput): Promise<Badge> => call(this.http, 'POST', '/api/v1/badges', input),
+    /** Renames or redescribes a custom badge; a field left out keeps its value. */
+    update: (key: string, input: { name?: string; description?: string }): Promise<Badge> =>
+      call(this.http, 'POST', `/api/v1/badges/${encodeURIComponent(key)}`, input),
+    /**
+     * Sets or replaces the badge's art: a PNG or JPEG. Tamamo re-encodes it and serves it itself.
+     * Uploads share the game's hourly picture allowance with product images.
+     */
+    setImage: (key: string, image: Blob | ArrayBuffer | Uint8Array, filename = 'badge.png'): Promise<Badge> => {
+      const form = new FormData();
+      const blob = image instanceof Blob ? image : new Blob([image as BlobPart]);
+      form.append('image', blob, filename);
+      return call(this.http, 'POST', `/api/v1/badges/${encodeURIComponent(key)}/image`, form);
+    },
+    removeImage: (key: string): Promise<Badge> =>
+      call(this.http, 'POST', `/api/v1/badges/${encodeURIComponent(key)}/image/remove`),
     /** Gives a player a custom badge. `created` is false when they already had it. */
     award: (key: string, player: { playerId?: string; telegramId?: number }): Promise<BadgeAward> =>
       call(this.http, 'POST', `/api/v1/badges/${encodeURIComponent(key)}/awards`, player),

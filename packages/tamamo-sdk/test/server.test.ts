@@ -133,6 +133,27 @@ describe('units', () => {
     expect(calls[2][0]).toBe('https://api.test/api/v1/badges/awards?playerId=tg_1');
   });
 
+  it('makes custom badges and uploads their art', async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ object: 'badge', key: 'catch-marlin', imageUrl: null }), { status: 201 }));
+    const server = new TamamoServer({ secretKey: 'tm_live_sk_' + 'a'.repeat(43), fetch, apiBaseUrl: 'https://api.test' });
+    await server.badges.create({ key: 'catch-marlin', name: 'Blue Marlin', description: 'Landed a Blue Marlin.' });
+    await server.badges.update('catch-marlin', { name: 'Marlin' });
+    await server.badges.setImage('catch-marlin', new Uint8Array([137, 80, 78, 71]));
+    await server.badges.removeImage('catch-marlin');
+    const calls = fetch.mock.calls as unknown as [string, RequestInit][];
+    expect(calls[0][0]).toBe('https://api.test/api/v1/badges');
+    expect(calls[0][1].method).toBe('POST');
+    expect(JSON.parse(calls[0][1].body as string)).toEqual({ key: 'catch-marlin', name: 'Blue Marlin', description: 'Landed a Blue Marlin.' });
+    expect(calls[1][0]).toBe('https://api.test/api/v1/badges/catch-marlin');
+    expect(JSON.parse(calls[1][1].body as string)).toEqual({ name: 'Marlin' });
+    expect(calls[2][0]).toBe('https://api.test/api/v1/badges/catch-marlin/image');
+    expect(calls[2][1].body).toBeInstanceOf(FormData);
+    expect((calls[2][1].body as FormData).get('image')).toBeInstanceOf(Blob);
+    expect((calls[2][1].headers as Record<string, string>)['Content-Type']).toBeUndefined();
+    expect(calls[3][0]).toBe('https://api.test/api/v1/badges/catch-marlin/image/remove');
+    expect(calls[3][1].method).toBe('POST');
+  });
+
   it('asks for a top-up and reads its status', async () => {
     const fetch = vi.fn(async () => new Response(JSON.stringify({ object: 'reward_topup_result', replayed: false }), { status: 200 }));
     const server = new TamamoServer({ secretKey: 'tm_test_sk_' + 'a'.repeat(43), fetch, apiBaseUrl: 'https://api.test' });

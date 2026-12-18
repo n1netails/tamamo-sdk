@@ -29,10 +29,25 @@ purchase made in your game only when its player id names a Telegram account thro
 
 ## Custom badges
 
-Create them in **Payments → Badges**: a key (lowercase letters, digits, `-` and `_`, up to 40
-characters, fixed once made), a name, a description and optionally art (an image file; Tamamo
-re-encodes and hosts it). A game can have up to 30 custom badges, archived ones included. Archiving a
-badge stops new awards; the ones earned stay on profiles.
+Create them in **Payments → Badges**, or from your server with your secret key: a key (lowercase
+letters, digits, `-` and `_`, up to 40 characters, fixed once made), a name, a description and
+optionally art (a PNG or JPEG; Tamamo re-encodes and hosts it). A game can have up to 30 custom
+badges, archived ones included. Archiving a badge stops new awards; the ones earned stay on
+profiles. Archiving is final, so it is only in the dashboard.
+
+Making them with the API suits a game with many badges, or one that keeps its badge list in code.
+Badges belong to the game, not to a mode, so a test key and a live key make and change the same
+ones. Picture uploads share the game's hourly allowance with item pictures.
+
+```ts
+import { readFile } from 'node:fs/promises';
+
+const have = new Set((await tamamo.badges.list()).map((b) => b.key));
+if (!have.has('first-boss')) {
+  await tamamo.badges.create({ key: 'first-boss', name: 'First Boss', description: 'Beat the first boss.' });
+  await tamamo.badges.setImage('first-boss', await readFile('art/first-boss.png'));
+}
+```
 
 Award a badge from your server when the player earns it. The award is safe to repeat: a second award
 of the same badge to the same player answers the first (`created: false`).

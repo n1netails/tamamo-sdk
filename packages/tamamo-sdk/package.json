@@ -1,6 +1,6 @@
 {
   "name": "@tamamo/sdk",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Tamamo Payments SDK: sell game items for GRAM on TON. Browser purchase flow, server API client, webhook verification and a React hook.",
   "license": "MIT",
   "type": "module",
