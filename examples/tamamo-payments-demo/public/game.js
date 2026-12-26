@@ -1,6 +1,6 @@
 // The game client. It shows what the server says the player owns, and it never grants anything
 // itself: a purchase resolving here only means "go and ask the server again".
-import { TonConnectUI } from 'https://esm.sh/@tonconnect/ui@2';
+import { TonConnectUI } from 'https://esm.sh/@tonconnect/ui@6';
 import { Tamamo, TamamoError, stageLabel } from '/sdk/index.js';
 
 const $ = (id) => document.getElementById(id);

@@ -13,7 +13,7 @@ Use an ES module build from a CDN, or serve `node_modules/@tamamo/sdk/dist` your
 </div>
 
 <script type="module">
-  import { TonConnectUI } from 'https://esm.sh/@tonconnect/ui@2';
+  import { TonConnectUI } from 'https://esm.sh/@tonconnect/ui@6';
   import { Tamamo } from 'https://esm.sh/@tamamo/sdk';
   import { mountBuyButton } from 'https://esm.sh/@tamamo/sdk/ui';
 
