@@ -61,6 +61,17 @@ the page around it, and browsers only open a pop-up when the player taps somethi
 If your game needs something on the second list to work, tell us. It will be listed as opening in
 a new tab, where none of these limits apply.
 
+## Linking to a place inside your game
+
+Whatever follows `#` in a player link is passed to your game's address. If your game reads
+`https://your-game.example/#create`, then `https://tamamogram.com/play/your-game#create` opens it
+there.
+
+- Use letters, numbers and `. _ ~ = & / -`, up to 4,096 characters. Any other ending is dropped and
+  your game opens as usual.
+- If your **Browser game link** already has a `#` part, that one is kept.
+- Treat it as untrusted input: anybody can write a link.
+
 ## Design notes
 
 - **Fill the frame.** The player gives your game the whole area it has, at any size and in either
