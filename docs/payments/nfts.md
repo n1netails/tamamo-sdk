@@ -61,6 +61,11 @@ products table, press **NFT look** next to an item's **Mint as NFT** switch:
   plays on the item's Tamamogram page, on its tile when hovered, and in wallets that play Telegram
   gifts, because the NFT's metadata names it in the same `lottie` field. Tamamo removes fonts and
   expressions from the file, so nothing in it can run code or load anything.
+- **Video:** for art a Lottie cannot carry, such as a rendered scene, upload an MP4 in the same place
+  instead: H.264, up to 5 MB and 60 seconds, played muted and in a loop. On phones it also plays in the
+  marketplace while its tile is on screen, so keep it small. Make it square, and make
+  the item's picture its first frame. An item has one animation, so a video replaces a Lottie and the
+  other way round. The metadata names it as `animation_url` and `content_url`.
 - **Backdrop:** two colours, one in the middle fading to one at the edges.
 - **Symbol:** a small PNG or JPEG, such as your game's logo, repeated faintly across the backdrop.
 
@@ -69,6 +74,30 @@ left to chance would be a loot box. Changes reach NFTs already minted, since the
 live, though a wallet may show the old look for a while. Wallets show one still picture, so Tamamo
 draws the backdrop, symbols and the item's picture into it; Tamamogram draws the backdrop live
 behind the animation.
+
+### Traits
+
+Give a product an `nftAttributes` object in its metadata to show traits such as rarity on the item's
+page and in every wallet:
+
+```ts
+await tamamo.products.update('ember_holo', {
+  metadata: { nftAttributes: { Rarity: 'Mythic', Finish: 'Holographic' } },
+});
+```
+
+Up to 12, each name and value a short text or a number (64 characters). `nftAttributes` is the only
+part of a product's metadata that is ever public.
+
+## Mint something the player already has
+
+Some items should not be for sale to anyone who finds them: a card a player pulled, a fish they
+caught. Under **NFT look → Who can sell it**, tick **Only my game's server** (`serverOnly` on dashboard
+product create/update). The item then leaves your page, the **Mint new** shelf and
+`GET /api/v1/client/products`, and a payment for it can be created only with your secret key.
+Anything else answers `SECRET_KEY_REQUIRED`. Your server checks that the player has the item, creates
+the payment, and gives the client its `id` and `clientSecret`; `purchase()` does the rest. Players
+resell what they minted like any other NFT.
 
 ## Give the item to whoever holds it
 

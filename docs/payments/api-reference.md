@@ -237,6 +237,7 @@ The SDK adds client-side codes: `WALLET_REJECTED`, `WALLET_NOT_CONNECTED`, `WALL
   "metadata": {},
   "mintAsNft": false,
   "nft": null,
+  "serverOnly": false,
   "createdAt": "...",
   "updatedAt": "..."
 }
@@ -244,9 +245,13 @@ The SDK adds client-side codes: `WALLET_REJECTED`, `WALLET_NOT_CONNECTED`, `WALL
 
 `mintAsNft` is `true` when buying the product mints it as an NFT (set in the dashboard only; see
 [Game items as NFTs](#game-items-as-nfts)). `nft` is how it looks as an NFT, `null` until you set any
-of it: `{ "animationUrl", "backdrop": { "center", "edge" }, "symbolUrl", "imageUrl" }`, each part
+of it: `{ "animationUrl", "animationType", "backdrop": { "center", "edge" }, "symbolUrl", "imageUrl" }`, each part
 `null` when unset; `imageUrl` there is the still picture wallets show, with backdrop and symbols drawn
 in.
+
+`serverOnly` is `true` when only a payment created with your secret key can sell the product (set in
+the dashboard only). It is then left out of `GET /api/v1/client/products`, your project page and
+`GET /api/nfts/mintable`, and starting a payment for it any other way answers `SECRET_KEY_REQUIRED`.
 
 `imageUrl` is `null` until you upload a picture (below); it always points at Tamamo's own media store.
 
@@ -536,14 +541,16 @@ basis points of the price (the same rate as the payment fee; `0` when Tamamo tak
 
 Each NFT's metadata is served by Tamamo from your product: name, description and picture
 (`/api/nfts/metadata/{projectId}/prod_….json`; the collection's from the project), and `lottie` when
-the product has an animation. It is served live, so a change reaches NFTs already minted.
+the product has an animation (`animation_url`, `content_url` and `content_type` for a video).
+`attributes` holds the game, the item's `externalProductId`, and the traits in the product's
+`metadata.nftAttributes`: up to 12 short texts or numbers. It is served live, so a change reaches NFTs already minted.
 
 **How an item looks.** Set in the dashboard only, the same for every copy, under
 `/api/v1/dashboard/projects/{slug}/products/{productId}/nft/`; each answers the product:
 
 | Method & path | Notes |
 |---|---|
-| `POST animation` | Multipart, part `animation`: a Lottie file, JSON or gzipped `.tgs`, up to 1 MB, at most 60 seconds, 4096 px and 2000 layers. Fonts and expressions are removed; embedded PNG, JPEG or WebP pictures are kept, linked ones dropped. Served at `GET /api/nfts/animations/{sha256}.json` (public, any origin, cached for good) and named in the metadata as `lottie`. |
+| `POST animation` | Multipart, part `animation`: a Lottie file, JSON or gzipped `.tgs`, up to 1 MB, at most 60 seconds, 4096 px and 2000 layers. Fonts and expressions are removed; embedded PNG, JPEG or WebP pictures are kept, linked ones dropped. Served at `GET /api/nfts/animations/{sha256}.json` (public, any origin, cached for good) and named in the metadata as `lottie`. Or an MP4 video: H.264, up to 5 MB, at most 60 seconds, served from Tamamo's media store and named in the metadata as `animation_url` and `content_url`. Each replaces the other. |
 | `POST animation/remove` | |
 | `POST backdrop` | `{ "center": "#1f6feb", "edge": "#0b1b3a" }`, both `#rrggbb`; both `null` takes it off. |
 | `POST symbol` | Multipart, part `symbol`: PNG or JPEG, at least 64x64. |
@@ -574,7 +581,7 @@ An item: `{ "address", "collection", "collectionName", "index", "network", "orig
 "description", "imageUrl", "animationUrl", "animationType", "backdrop", "symbolUrl", "productId",
 "externalProductId",
 "project": { "slug", "name", "iconUrl" },
-"royaltyBps", "mintedAt", "listing" }`. `origin` is `tamamogram` for a game item minted here and
+"royaltyBps", "mintedAt", "listing", "attributes": [{ "name", "value" }] }`. `origin` is `tamamogram` for a game item minted here and
 `external` for an NFT from any other collection. For an `external` item `project`, `productId`,
 `externalProductId` and `mintedAt` are `null`; `collection` is `null` for a standalone NFT; `index`
 is `null` when it does not fit a 64-bit integer; `royaltyBps` is the collection's royalty, `0` for
@@ -584,7 +591,8 @@ none, and `null` where it has not been read (in a wallet's list); `name`, `descr
 the item's own metadata (a Telegram gift's `lottie`, else `animation_url`, else Getgems'
 `content_url`): always `https:`, and `null` when the item has none or has only something other than
 the two kinds `animationType` names, `lottie` (Lottie JSON or a gzipped `.tgs`) or `video` (mp4 or
-webm). For a game item they are the animation its creator uploaded (`lottie`), or `null`.
+webm). For a game item they are the animation its creator uploaded (`lottie` or `video`), or `null`. `attributes` are a game
+item's traits, empty for an external item.
 `backdrop` (`{ "center", "edge" }`) and `symbolUrl` are a game item's backdrop and symbol, for drawing
 behind its animation; `imageUrl` then already has them drawn in. Both are `null` for external items.
 A game item's `collectionName` is its game's name. `external` means only
@@ -609,7 +617,7 @@ A mintable item: `{ "item", "project": { "slug", "name", "iconUrl" }, "look", "c
 (`mintsAsNft` is always `true`), and buying it is that endpoint's purchase,
 `POST /api/projects/{slug}/items/{itemId}/buy` with the paying `wallet`; `buyable` is `false` where
 the project does not sell on Tamamogram. `look` is how the NFT it mints looks: `{ "imageUrl",
-"animationUrl", "animationType", "backdrop", "symbolUrl" }`, the same fields an item minted from it
+"animationUrl", "animationType", "backdrop", "symbolUrl", "attributes" }`, the same fields an item minted from it
 has.
 
 A listing: `{ "id": "lst_…", "status", "price", "priceGram", "feeAmount", "royaltyAmount",
