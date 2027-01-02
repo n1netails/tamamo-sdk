@@ -93,11 +93,16 @@ part of a product's metadata that is ever public.
 
 Some items should not be for sale to anyone who finds them: a card a player pulled, a fish they
 caught. Under **NFT look → Who can sell it**, tick **Only my game's server** (`serverOnly` on dashboard
-product create/update). The item then leaves your page, the **Mint new** shelf and
+product create/update). The item then leaves your shop, the **Mint new** shelf and
 `GET /api/v1/client/products`, and a payment for it can be created only with your secret key.
 Anything else answers `SECRET_KEY_REQUIRED`. Your server checks that the player has the item, creates
 the payment, and gives the client its `id` and `clientSecret`; `purchase()` does the rest. Players
 resell what they minted like any other NFT.
+
+To show these items on your page without selling them, turn on **Settings → Items on your Tamamo page →
+Also show items only my game's server can sell**. Your **Shop** tab then has a gallery of them, with their
+animations, rarity and price to mint, that sends people into your game. It is off until you choose it,
+so nothing you are keeping secret appears by itself.
 
 ## Give the item to whoever holds it
 

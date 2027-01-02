@@ -250,7 +250,7 @@ of it: `{ "animationUrl", "animationType", "backdrop": { "center", "edge" }, "sy
 in.
 
 `serverOnly` is `true` when only a payment created with your secret key can sell the product (set in
-the dashboard only). It is then left out of `GET /api/v1/client/products`, your project page and
+the dashboard only). It is then left out of `GET /api/v1/client/products`, what your project page sells and
 `GET /api/nfts/mintable`, and starting a payment for it any other way answers `SECRET_KEY_REQUIRED`.
 
 `imageUrl` is `null` until you upload a picture (below); it always points at Tamamo's own media store.
